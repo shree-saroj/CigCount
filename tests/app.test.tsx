@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 test("adds a shop, counts items, settles and undoes", async () => {
-  const app = await open("./App.tsx");
+  const app = await open("../App.tsx");
 
   // Empty home
   expect(app.texts("id:home-total")).toEqual(["Rs 0"]);
@@ -86,7 +86,7 @@ test("adds a shop, counts items, settles and undoes", async () => {
 });
 
 test("validates input, edits items and confirms deletions", async () => {
-  const app = await open("./App.tsx");
+  const app = await open("../App.tsx");
 
   // Empty shop name is refused
   await app.press("id:add-shop");
@@ -201,7 +201,7 @@ test("validates input, edits items and confirms deletions", async () => {
 });
 
 test("keeps shops, counts and history after reopening, and deletes them with a shop", async () => {
-  const app = await open("./App.tsx");
+  const app = await open("../App.tsx");
   await app.press("id:add-shop");
   await app.type("id:shop-name-input", "Sita Store");
   await app.press("id:save-shop");
@@ -234,7 +234,7 @@ test("keeps shops, counts and history after reopening, and deletes them with a s
   const savedRaw = app.storage()["cigcount.v1"];
 
   // A fresh launch with that storage has everything
-  const again = await open("./App.tsx", { storage: { "cigcount.v1": savedRaw } });
+  const again = await open("../App.tsx", { storage: { "cigcount.v1": savedRaw } });
   expect(again.texts("id:home-total")).toEqual(["Rs 15"]);
   expect(again.texts()).toContain("Sita Store");
   await again.press("id:shop-Sita Store");
@@ -280,7 +280,7 @@ test("keeps shops, counts and history after reopening, and deletes them with a s
 
 test("works when the app runs as Android and survives a restored bad save", async () => {
   // Android system headers take over from the custom header; the flow is the same.
-  const app = await open("./App.tsx", {
+  const app = await open("../App.tsx", {
     platform: "android",
     storage: { "cigcount.v1": "{not valid json" },
   });

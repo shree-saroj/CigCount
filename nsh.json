@@ -3,7 +3,7 @@
   "id": "com.saroj.cigcount",
   "version": "1.0.0",
   "build": 1,
-  "icon": "icon.png",
+  "icon": "assets/icon.png",
   "capabilities": {
     "network": {
       "hosts": []

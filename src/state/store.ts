@@ -1,5 +1,5 @@
 import { signal, Storage } from "nsh";
-import * as M from "./model";
+import * as M from "../domain/model";
 
 /**
  * The app's single source of truth. Every change is written to on-device storage
@@ -78,3 +78,6 @@ export function createStore() {
 }
 
 export type Store = ReturnType<typeof createStore>;
+
+/** The app's store instance, created once when the app loads. */
+export const store = createStore();

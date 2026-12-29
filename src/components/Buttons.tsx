@@ -1,27 +1,16 @@
-import { Text, View } from "nsh";
+import { Text } from "nsh";
 import { Button } from "nsh/base";
 
-/** The app's own header, used on desktop and web where NavPage has no system header. */
-export function Header(props: { title: string; onBack?: () => void }) {
-  return (
-    <View class="min-h-14 flex-row items-center gap-1 border-b border-border bg-background px-2 py-1.5">
-      <If when={props.onBack}>
-        <Button testID="header-back" onPress={props.onBack} hitSlop={6} class="rounded-lg px-3 py-2 active:bg-muted">
-          <Text class="text-base font-medium text-primary">Back</Text>
-        </Button>
-      </If>
-      <Text class="min-w-0 flex-1 truncate px-1 text-lg font-semibold text-foreground">{props.title}</Text>
-    </View>
-  );
-}
-
-/** The main action on a screen (Add, Save, Settle). */
-export function PrimaryButton(props: {
+/** Props shared by the app's button components. */
+export interface ButtonProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   testID?: string;
-}) {
+}
+
+/** The main action on a screen (Add, Save, Settle). */
+export function PrimaryButton(props: ButtonProps) {
   return (
     <Button
       testID={props.testID}
@@ -35,12 +24,7 @@ export function PrimaryButton(props: {
 }
 
 /** A quieter action (History, Edit shop). */
-export function SecondaryButton(props: {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  testID?: string;
-}) {
+export function SecondaryButton(props: ButtonProps) {
   return (
     <Button
       testID={props.testID}
@@ -54,12 +38,7 @@ export function SecondaryButton(props: {
 }
 
 /** Outline button for destructive actions such as deleting a shop or an item. */
-export function DangerButton(props: {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  testID?: string;
-}) {
+export function DangerButton(props: ButtonProps) {
   return (
     <Button
       testID={props.testID}
@@ -90,15 +69,5 @@ export function StepperButton(props: {
     >
       <Text class="text-2xl font-medium leading-none text-foreground">{props.label}</Text>
     </Button>
-  );
-}
-
-/** Centered message with an optional action, shown when a screen has nothing to list. */
-export function EmptyState(props: { title: string; body: string }) {
-  return (
-    <View class="items-center gap-2 rounded-(--radius) border border-dashed border-border bg-card px-6 py-8">
-      <Text class="text-base font-semibold text-foreground">{props.title}</Text>
-      <Text class="text-center text-sm text-muted-foreground">{props.body}</Text>
-    </View>
   );
 }

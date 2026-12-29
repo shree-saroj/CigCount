@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-test:
+    name: Check and test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install NSH
+        uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.11.1"
+
+      - name: Type-check and lint
+        run: nsh check
+
+      - name: Run tests
+        run: nsh test

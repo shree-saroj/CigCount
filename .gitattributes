@@ -1,0 +1,5 @@
+# Normalise line endings for text files; keep binaries untouched.
+* text=auto eol=lf
+*.png binary
+*.apk binary
+*.aab binary

@@ -2,7 +2,8 @@
 .nsh/
 target/
 
-# Packaged installers (build with: mise exec -- nsh package --target android)
+# Build outputs: packaged installers (see scripts/package-android.sh)
+dist/
 *.apk
 *.aab
 *.ipa

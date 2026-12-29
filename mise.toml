@@ -12,3 +12,15 @@ android-sdk = { version = "latest", packages = [
   "build-tools;35.0.1",
   "ndk;27.2.12479018",
 ] }
+
+[tasks.check]
+description = "Type-check and lint the app"
+run = "nsh check"
+
+[tasks.test]
+description = "Run the headless test suite"
+run = "nsh test"
+
+[tasks.package]
+description = "Build the Android APKs into dist/"
+run = "bash scripts/package-android.sh"
