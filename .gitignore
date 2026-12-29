@@ -13,6 +13,13 @@ dist/
 # Dependencies
 node_modules/
 
+# Local secrets: release keystores and environment files
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
 # Logs and OS/editor files
 *.log
 .DS_Store

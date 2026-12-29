@@ -23,6 +23,43 @@ UI) — no web view, no accounts, no network.
 - **Edit / delete** — rename shops and items, change prices (counts re-total at
   the new price), and delete with a confirmation when there is data to lose.
 
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, data model, persistence, navigation, testing approach |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Toolchain setup, mise tasks, device/desktop runs, testing, packaging, signing, release checklist |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | What is stored, Android Auto Backup details, permissions, deleting data |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions and checks before opening a pull request |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+
+The full docs index is at [docs/README.md](docs/README.md).
+
+## Quick start
+
+Toolchains are pinned with [mise](https://mise.jdx.dev) (`nsh 0.11.1`, JDK 21,
+Android SDK 36 + NDK 27):
+
+```sh
+mise install                    # NSH, JDK and Android SDK from mise.toml
+mise run check                  # type-check + lint (Tailwind classes, config, …)
+mise run test                   # 9 headless tests (4 UI flows + 5 domain/money)
+mise run dev                    # run on the Linux desktop or a USB-connected phone
+mise run package                # build both Android APKs into dist/
+```
+
+The first Android package builds NSH's lean runtime for two ABIs (about 25 min,
+cached under `target/`); later builds take seconds. It needs the Rust Android
+targets, which are installed once with:
+
+```sh
+rustup target add aarch64-linux-android armv7-linux-androideabi
+```
+
+Without them, packaging still works using NSH's larger prebuilt runtime. Full
+setup, testing notes and troubleshooting are in
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
 ## Project structure
 
 ```text
@@ -37,10 +74,13 @@ UI) — no web view, no accounts, no network.
 ├── tests/                      # headless UI flows + domain unit tests
 ├── assets/icon.png             # launcher icon (1024×1024)
 ├── scripts/package-android.sh  # builds both Android APKs into dist/
-├── docs/ARCHITECTURE.md        # layers, data model, persistence, navigation
+├── docs/                       # architecture, development, privacy docs
 ├── .github/workflows/ci.yml    # CI: nsh check + nsh test
-├── mise.toml                   # pinned toolchains and developer tasks
-├── nsh.json                    # app identity, capabilities, Android settings
+├── CHANGELOG.md                # version history
+├── CONTRIBUTING.md             # conventions and PR checklist
+├── mise.toml                   # pinned toolchains and tasks (dev, check, test, package)
+├── .nsh_version                # NSH version used by CI
+├── nsh.json                    # app id, version, icon, capabilities, Android settings
 └── tsconfig.json
 ```
 
@@ -49,28 +89,6 @@ The code is organised in layers with dependencies pointing one way:
 NSH imports, `src/state/store.ts` is the only module that touches storage, and
 the root `App.tsx` only mounts the app. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
-
-## Development
-
-Toolchains are pinned with [mise](https://mise.jdx.dev), so prefix commands with
-`mise exec --` or use the tasks below:
-
-```sh
-mise install                    # NSH 0.11.1, JDK 21, Android SDK 36 + NDK 27
-mise run check                  # type-check + lint (Tailwind classes, config, …)
-mise run test                   # 9 headless tests (4 UI flows + 5 domain/money)
-mise run package                # build Android APKs into dist/ (see below)
-mise exec -- nsh run            # run on Linux desktop or a connected Android phone
-```
-
-`nsh run` with a USB-connected phone uses `adb reverse` for hot reload; on this
-Linux machine it also runs as a desktop app (needs GTK 4.14+).
-
-Alternatively run NSH directly: `mise exec -- nsh check`, `mise exec -- nsh test`,
-`mise exec -- nsh package --target android`.
-
-Screens are native NSH components on a single `NavStack`, so Android's system
-back gesture and predictive back pop pages as expected.
 
 ## Building and installing
 
@@ -85,27 +103,24 @@ This runs `scripts/package-android.sh` and writes:
 | `dist/CigCount.apk` | `arm64-v8a` + `armeabi-v7a` — every Android phone | **22.6 MiB** (23,688,001 B) | `9418dd06…4ef3a0` |
 | `dist/CigCount-arm64-v8a.apk` | `arm64-v8a` only — 64-bit phones, 2016 and newer | **11.9 MiB** (12,448,506 B) | `469a12ab…1cab93` |
 
-`dist/SHA256SUMS` lists the full hashes of the latest build. Build outputs are
-ignored by Git.
+`dist/SHA256SUMS` lists the full hashes of the latest build. `dist/`, `.nsh/`
+and `target/` are ignored by Git.
 
-- **Lean runtime:** with the Android NDK and the Rust Android targets present,
-  `nsh package` builds `libnsh.so` with only the features this app uses
-  (`js`, `svg`) instead of the all-features prebuilt runtime — 22.6 MB instead
-  of 42.7 MB. The first build compiles the runtime for each ABI (about 25 min,
-  cached under `target/`); later builds take seconds.
-  ```sh
-  rustup target add aarch64-linux-android armv7-linux-androideabi
-  ```
-  `mise.toml` installs `ndk;27.2.12479018` with the Android SDK. Without them,
-  packaging still works, just with the larger prebuilt runtime.
-- **Single ABI / custom output:** `mise exec -- nsh package --target android
-  --abi arm64-v8a` (writes to `.nsh/out/CigCount.apk`).
-- **Signing:** the APKs are signed with the standard debug key (verified with
-  APK Signature Scheme v2/v3) — fine for sideloading. For a store release,
-  create a keystore and pass `--keystore release.jks --key-alias <alias>` with
-  `NSH_KEYSTORE_PASSWORD` set; `--format aab` builds a Play Store bundle.
-- NSH's manifest always declares `INTERNET` and `ACCESS_NETWORK_STATE`, even
-  though CigCount never touches the network.
+- **Lean runtime:** with the Android NDK and Rust targets present,
+  `nsh package` builds `libnsh.so` with only the features the app uses (`js`,
+  `svg`) instead of the all-features prebuilt runtime — 22.6 MB instead of
+  42.7 MB.
+- **Custom builds:** `mise exec -- nsh package --target android --abi arm64-v8a`
+  builds a single ABI into `.nsh/out/CigCount.apk`.
+- **Signing:** the APKs are signed with the standard debug key (APK Signature
+  Scheme v2/v3), fine for sideloading. For a store release, pass
+  `--keystore … --key-alias …` with `NSH_KEYSTORE_PASSWORD` set;
+  `--format aab` builds a Play Store bundle. Details and a release checklist
+  are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#packaging-and-signing).
+- **Manifest notes:** NSH's manifest always declares `INTERNET` and
+  `ACCESS_NETWORK_STATE`, though CigCount declares no allowed network hosts and
+  never uses them. Minimum Android 8.0 (API 26); targets Android 16 (API 36),
+  pinned in `nsh.json`.
 
 Install on a phone with USB debugging on:
 
@@ -113,33 +128,30 @@ Install on a phone with USB debugging on:
 adb install dist/CigCount.apk
 ```
 
-Minimum Android version: 8.0 (API 26); targets Android 16 (API 36).
-
 ## Data, backup and privacy
 
-- Everything is kept in the app's private storage as one JSON value
-  (`cigcount.v1`, in `files/nsh/com.saroj.cigcount/storage.json`). The app
-  declares empty network capabilities (`hosts: []`) and never sends anything
-  itself.
-- **Survives uninstall → reinstall:** the app takes part in Android's
-  **Auto Backup** (`android.allowBackup` is left at Android's default, `true`,
-  with no exclusion rules). Android backs up the app's data to the phone's
-  Google backup (up to 25 MB per app; CigCount's data is a few KB) and restores
-  it automatically when the app is installed again — from the Play Store, via
-  `adb install`, or during new-phone setup. It needs Android's backup switched
-  on (Settings → System → Backup, a Google account, Wi-Fi + charging + idle;
-  Android backs up at most once a day, so run
-  `adb shell bmgr backupnow com.saroj.cigcount` if you want to force one before
-  uninstalling). Without a backup transport (e.g. phones without Google
-  services) the data stays local and is removed with the app.
-- **Factory reset:** local data is gone. A Google cloud backup in your account
-  is not erased by resetting the phone; turn off device backup or delete the
-  app's backup in your Google account if you don't want it there.
-- Money is stored as whole paise (integer), so totals never drift from
-  floating-point rounding.
-- Malformed or partial saved data is repaired on load instead of crashing the
-  app (see `parseData` in `src/domain/model.ts`).
+- Everything is kept on the phone in the app's private storage as one JSON
+  value (`cigcount.v1`, in `files/nsh/com.saroj.cigcount/storage.json`).
+  Nothing is sent anywhere: the app declares empty network capabilities
+  (`hosts: []`) and has no analytics, ads or accounts.
+- **Survives uninstall → reinstall:** Android **Auto Backup** is enabled
+  (`android.allowBackup: true`, no exclusions). When Android's backup is on
+  (Google account, Wi-Fi + charging + idle), the data is backed up and restored
+  automatically when the app is installed again — from a store, `adb install`,
+  or during new-phone setup. Android backs up about once a day; to force a
+  backup before uninstalling, run
+  `adb shell bmgr backupnow com.saroj.cigcount`. Without a backup transport
+  (e.g. phones without Google services) or with backup off, data is local and
+  removed on uninstall.
+- **Factory reset:** local data is gone. A Google cloud backup already uploaded
+  to your account is not erased by the reset; delete it or turn off device
+  backup in your Google account if you don't want it there.
+- Money is stored as whole paise (integers), so totals never drift. Malformed
+  or partial saved data is repaired on load instead of crashing the app.
 - UI language: English. Currency: `Rs` (NPR).
+
+The full details — what is stored, permissions, backup requirements and how to
+delete data — are in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Testing
 
@@ -147,10 +159,17 @@ Minimum Android version: 8.0 (API 26); targets Android 16 (API 36).
 mise run test
 ```
 
-- `tests/app.test.tsx` — end-to-end UI flows through `open("../App.tsx")`:
-  counting, settling and undo, validation, edit/delete dialogs, persistence
-  across reloads, corrupted saves, and Android platform mode.
-- `tests/model.test.ts` — shop/item CRUD, immutability, count clamping,
-  settlement/undo/history rules and save repair.
-- `tests/money.test.ts` — paise parsing, Nepali-style grouping, date format.
-- `tests/format.test.ts` — summary wording helpers.
+| File | Covers |
+| --- | --- |
+| `tests/app.test.tsx` | End-to-end UI flows: counting, settling and undo, validation, edit/delete dialogs, persistence across reloads, corrupted saves, Android mode |
+| `tests/model.test.ts` | Shops/items CRUD, immutability, count clamping, settlement/undo/history rules, save repair |
+| `tests/money.test.ts` | Paise parsing, Nepali-style grouping, date formatting |
+| `tests/format.test.ts` | Summary wording helpers |
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#testing) for the testing approach.
+
+## Contributing
+
+Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[development guide](docs/DEVELOPMENT.md) first. User-visible changes should be
+recorded in [CHANGELOG.md](CHANGELOG.md).

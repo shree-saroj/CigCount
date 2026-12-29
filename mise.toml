@@ -13,6 +13,10 @@ android-sdk = { version = "latest", packages = [
   "ndk;27.2.12479018",
 ] }
 
+[tasks.dev]
+description = "Run the app on the desktop or a connected Android device"
+run = "nsh run"
+
 [tasks.check]
 description = "Type-check and lint the app"
 run = "nsh check"

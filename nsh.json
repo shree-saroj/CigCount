@@ -10,6 +10,8 @@
     }
   },
   "android": {
-    "allowBackup": true
+    "allowBackup": true,
+    "minSdk": 26,
+    "targetSdk": 36
   }
 }

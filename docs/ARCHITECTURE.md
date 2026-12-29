@@ -69,12 +69,25 @@ Dependencies point downward only:
 │   └── format.test.ts          # wording helpers
 ├── assets/icon.png             # launcher icon (1024×1024)
 ├── scripts/package-android.sh  # builds both APKs into dist/
-├── docs/ARCHITECTURE.md        # this document
+├── docs/
+│   ├── README.md               # documentation index
+│   ├── ARCHITECTURE.md         # this document
+│   ├── DEVELOPMENT.md          # setup, tasks, testing, packaging, release
+│   └── PRIVACY.md              # storage, Android Auto Backup, permissions
 ├── .github/workflows/ci.yml    # check + test on every push / PR
-├── mise.toml                   # pinned toolchains and developer tasks
-├── nsh.json                    # app identity, capabilities, Android settings
+├── .nsh_version                # NSH version used by CI (0.11.1)
+├── mise.toml                   # pinned toolchains and tasks (dev, check, test, package)
+├── nsh.json                    # app identity, version, capabilities, SDK levels, backup
+├── CHANGELOG.md                # version history
+├── CONTRIBUTING.md             # conventions and PR checklist
 └── tsconfig.json               # extends NSH's generated base config
 ```
+
+App metadata lives in `nsh.json`: display name, package id
+(`com.saroj.cigcount`), `version`/`build`, icon path, empty network
+capabilities, Android `minSdk` 26 / `targetSdk` 36, and `allowBackup: true`.
+`.nsh_version` pins the NSH release for CI while `mise.toml` pins the same
+version for local development.
 
 ## Data model
 
@@ -139,6 +152,12 @@ app.
 Screens never touch `Storage` directly and never mutate `AppData`; they call
 store actions, which keeps persistence and undo rules in one place.
 
+On Android the saved value lives in the app's private sandbox
+(`files/nsh/com.saroj.cigcount/storage.json`). Because `nsh.json` leaves
+Android's Auto Backup enabled (`allowBackup: true`, no exclusion rules),
+Android may copy it to the phone's Google backup and restore it on reinstall.
+See [PRIVACY.md](PRIVACY.md) for the user-facing details and caveats.
+
 ## Navigation
 
 There is one native `NavStack` (`createNavStack<Route>`), so Android system
@@ -174,6 +193,11 @@ are the fast safety net when changing rules.
 `mise.toml` pins NSH, JDK 21 and the Android SDK (including NDK 27 so NSH
 compiles a lean runtime with only the features the app uses). `mise run package`
 runs `scripts/package-android.sh`, producing a universal APK and an
-`arm64-v8a`-only APK in `dist/` with a `SHA256SUMS` file. CI runs `nsh check`
-and `nsh test` on Ubuntu 24.04; packaging is kept local because of the Android
-SDK/NDK download and first-build compile time.
+`arm64-v8a`-only APK in `dist/` with a `SHA256SUMS` file. CI (`.github/workflows/ci.yml`)
+installs the NSH version from `.nsh_version` and runs `nsh check` and `nsh test`
+on Ubuntu 24.04; packaging is kept local because of the Android SDK/NDK
+download and first-build compile time.
+
+Setup, signing, release steps and troubleshooting are in
+[DEVELOPMENT.md](DEVELOPMENT.md). The documentation index is
+[docs/README.md](README.md).

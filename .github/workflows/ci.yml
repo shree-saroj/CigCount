@@ -20,10 +20,9 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
+      # Version comes from .nsh_version at the repository root.
       - name: Install NSH
         uses: native-shell/setup-nsh@v1
-        with:
-          version: "0.11.1"
 
       - name: Type-check and lint
         run: nsh check
