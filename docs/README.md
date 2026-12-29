@@ -10,3 +10,4 @@ the current APK builds. The documents below go deeper.
 | [Privacy](PRIVACY.md) | What is stored on the phone, how Android Auto Backup treats it, permissions, how to delete data |
 | [Contributing](../CONTRIBUTING.md) | Workflow, code conventions and checks before opening a pull request |
 | [Changelog](../CHANGELOG.md) | What changed in each version |
+| [License](../LICENSE) | MIT License |

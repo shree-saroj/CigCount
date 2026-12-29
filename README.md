@@ -3,6 +3,7 @@
 [![CI](https://github.com/shree-saroj/CigCount/actions/workflows/ci.yml/badge.svg)](https://github.com/shree-saroj/CigCount/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3ddc84)
 ![Built with NSH](https://img.shields.io/badge/built%20with-NSH%200.11.1-111827)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A tiny, fully offline Android app for keeping track of what you take on credit
 (khata) at each shop. Built with [NSH](https://nsh.dev) (Rust native shell, TSX
@@ -32,6 +33,7 @@ UI) — no web view, no accounts, no network.
 | [docs/PRIVACY.md](docs/PRIVACY.md) | What is stored, Android Auto Backup details, permissions, deleting data |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Conventions and checks before opening a pull request |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [LICENSE](LICENSE) | MIT License |
 
 The full docs index is at [docs/README.md](docs/README.md).
 
@@ -78,6 +80,7 @@ setup, testing notes and troubleshooting are in
 ├── .github/workflows/ci.yml    # CI: nsh check + nsh test
 ├── CHANGELOG.md                # version history
 ├── CONTRIBUTING.md             # conventions and PR checklist
+├── LICENSE                     # MIT License
 ├── mise.toml                   # pinned toolchains and tasks (dev, check, test, package)
 ├── .nsh_version                # NSH version used by CI
 ├── nsh.json                    # app id, version, icon, capabilities, Android settings
@@ -173,3 +176,7 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#testing) for the testing approach.
 Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [development guide](docs/DEVELOPMENT.md) first. User-visible changes should be
 recorded in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Saroj.

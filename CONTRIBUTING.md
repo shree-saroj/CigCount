@@ -59,8 +59,8 @@ mise run test
   test on a real Android device.
 - One topic per pull request. Include a before/after note for UI changes when
   useful.
-- By contributing you agree that your changes are provided under the project's
-  repository terms (there is currently no separate license file).
+- By contributing, you agree that your contributions are licensed under the
+  [MIT License](LICENSE).
 
 ## Reporting issues
 

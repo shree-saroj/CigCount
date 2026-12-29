@@ -80,6 +80,7 @@ Dependencies point downward only:
 ├── nsh.json                    # app identity, version, capabilities, SDK levels, backup
 ├── CHANGELOG.md                # version history
 ├── CONTRIBUTING.md             # conventions and PR checklist
+├── LICENSE                     # MIT License
 └── tsconfig.json               # extends NSH's generated base config
 ```
 

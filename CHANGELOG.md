@@ -6,7 +6,9 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- MIT License ([`LICENSE`](LICENSE)); documentation updated to reference it.
 
 ## [1.0.0] - 2026-12-29
 
