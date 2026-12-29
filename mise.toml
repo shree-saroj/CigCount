@@ -1,0 +1,14 @@
+[tools]
+# App framework: builds/package the TSX app (its Android runtime is added with `nsh component add android`)
+nsh = "0.11.1"
+# JDK for keytool / apksigner
+java = "21"
+# Android SDK: command-line tools + the packages nsh needs to build the APK (no Android Studio).
+# The NDK lets `nsh package` build a lean runtime (only the features the app uses):
+# a 22.6 MB APK instead of 42.7 MB with the prebuilt all-features runtime.
+android-sdk = { version = "latest", packages = [
+  "platform-tools",
+  "platforms;android-36",
+  "build-tools;35.0.1",
+  "ndk;27.2.12479018",
+] }

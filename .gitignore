@@ -1,0 +1,23 @@
+# NSH generated files, build cache and compiled runtimes
+.nsh/
+target/
+
+# Packaged installers (build with: mise exec -- nsh package --target android)
+*.apk
+*.aab
+*.ipa
+*.app
+*.zip
+
+# Dependencies
+node_modules/
+
+# Logs and OS/editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

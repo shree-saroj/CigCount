@@ -1,0 +1,15 @@
+{
+  "name": "CigCount",
+  "id": "com.saroj.cigcount",
+  "version": "1.0.0",
+  "build": 1,
+  "icon": "icon.png",
+  "capabilities": {
+    "network": {
+      "hosts": []
+    }
+  },
+  "android": {
+    "allowBackup": true
+  }
+}
